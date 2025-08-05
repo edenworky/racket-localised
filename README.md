@@ -1,57 +1,65 @@
-# racket-localized
+# racket-localised
 
-A localized aliasing framework for Racket core forms and libraries, enabling language-localized `#lang` variants.
+Localized Racket support with flexible struct and pattern aliases across locales.
 
 ## Features
 
-- Core form localization: `define`, `define-values`, `struct`, `match`, `lambda`, `if`, `else`, etc.
-- Localized error messages and docstrings.
-- Locale-specific aliasing for packages (e.g. `rebellion`).
-- Example locales: Hebrew (`he-IL`) and UK English (`en-UK`).
-- CLI tool for scaffolding new locales.
-- Example usage files for quick testing.
+- Define structs with canonical and localized names/fields
+- Automatic aliasing of predicates/accessors between locales
+- Register manual aliases and load from JSON config files
+- Localized pattern matching (`localized-match`)
+- CLI tool for alias management and loading
 
 ## Usage
 
-Install the package locally:
-
-```bash
-raco pkg install ./racket-localized
-```
-
-Use localized languages:
+See `examples/usage.rkt` for a complete example of defining and using localized structs in English and Hebrew.
 
 ```racket
-#lang racket-he-IL
-(להגדיר x 5)
-(הצג x)
+(require racket-localized-struct
+         racket-localized-registry
+         racket-localized-match)
+
+;; Register aliases
+(register-canonical-aliases 'user '(name email) 'en-US)
+
+(register-struct-alias 'user 'he-IL 'משתמש)
+(register-field-alias 'user 'name 'he-IL 'שם)
+(register-field-alias 'user 'email 'he-IL 'אימייל)
+
+;; Define structs
+(define-struct-loc (user name email) #:locale en-US)
+(define-struct-loc (משתמש שם אימייל) #:locale he-IL)
+
+;; Use them:
+(define u (user "Alice" "alice@example.com"))
+(define מ (משתמש "אליס" "alice@example.com"))
+
+(displayln (user? u))       ; #t
+(displayln (משתמש? מ))     ; #t
+(displayln (משתמש? u))     ; #t
+(displayln (user? מ))       ; #t
+
+(localized-match he-IL u
+  [(משתמש שם אימייל)
+   (printf "Matched user in Hebrew: ~a ~a\n" שם אימייל)])
 ```
 
-Or UK English:
-
-```racket
-#lang racket-en-UK
-(define colour "Grey")
-(displayln colour)
-```
-
-Publishing to GitHub
+## CLI
 
 ```bash
-cd racket-localized
-git init
-git add .
-git commit -m "Initial commit for racket-localized"
-git remote add origin https://github.com/yourusername/racket-localized.git
-git push -u origin master
+racket-localized --register-alias user en-US user he-IL משתמש
+racket-localized --load-aliases aliases.json
 ```
 
-Then others can install with:
+## Installation
 
-```bash
-raco pkg install https://github.com/yourusername/racket-localized.git
-```
+Install as a raco package or manually copy the files.
 
 ---
 
-Enjoy localized Racket! 🎉
+### How to proceed:
+
+- Copy the files above into your repo
+- Commit & push
+- Run tests/examples with `racket examples/usage.rkt`
+- Use `raco pkg install` to package or test CLI
