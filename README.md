@@ -31,7 +31,7 @@ Or UK English:
 
 ```racket
 #lang racket-en-UK
-(definir colour "Grey")
+(define colour "Grey")
 (displayln colour)
 ```
 
