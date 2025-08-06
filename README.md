@@ -53,6 +53,49 @@ racket examples/usage.rkt
 (printf "Hebrew: ~a\n" (משתמש-שם מרים))
 ```
 
+### Fully Localized Hebrew Example
+
+```racket
+#lang racket
+
+;; Use Hebrew locale with built-in function aliases
+(require "../locales/he-IL/core.rkt")
+
+;; All Hebrew - keywords, built-ins, and user code
+(הדפס "שלום עולם!\n")
+
+(תגדיר מספרים '(1 2 3 4 5))
+(תגדיר ריבועים (מפה (פונקציה (מ) (* מ מ)) מספרים))
+(תגדיר זוגיים (סנן זוגי? מספרים))
+
+(הדפס "מספרים: ~a\n" מספרים)
+(הדפס "ריבועים: ~a\n" ריבועים)
+(הדפס "זוגיים: ~a\n" זוגיים)
+```
+
+### Function Aliases from Other Namespaces
+
+```racket
+#lang racket
+
+(require racket-localised/alias-registry
+         "../locales/he-IL/core.rkt"
+         racket/file)
+
+;; Register Hebrew aliases for file functions
+(register-function-alias 'file-exists? 'he-IL 'קובץ-קיים?)
+(register-function-alias 'file->string 'he-IL 'קובץ->מחרוזת)
+
+;; Define Hebrew aliases
+(תגדיר קובץ-קיים? file-exists?)
+(תגדיר קובץ->מחרוזת file->string)
+
+;; Use with Hebrew names
+(אם (קובץ-קיים? "myfile.txt")
+    (הדפס "תוכן: ~a\n" (קובץ->מחרוזת "myfile.txt"))
+    (הדפס "הקובץ לא קיים\n"))
+```
+
 ## Core Components
 
 ### 1. Localized Syntax (`racket-localised-core.rkt`)
@@ -175,6 +218,8 @@ The library includes comprehensive examples organized by category:
 - **`examples/basic-syntax.rkt`** - Core localized syntax macros
 - **`examples/struct-localization.rkt`** - Multi-locale struct definitions
 - **`examples/cross-locale-composition.rkt`** - Functions composed across different locales
+- **`examples/hebrew-builtins.rkt`** - Fully Hebrew example with builtin function aliases
+- **`examples/namespace-aliases.rkt`** - Hebrew aliases for functions from other namespaces
 - **`examples/usage.rkt`** - Original comprehensive example
 
 ```bash
@@ -183,6 +228,8 @@ racket run-tests.rkt examples
 
 # Run specific example
 racket examples/basic-syntax.rkt
+racket examples/hebrew-builtins.rkt
+racket examples/namespace-aliases.rkt
 ```
 
 ## Testing

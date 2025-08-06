@@ -13,7 +13,8 @@
     '("tests/test-alias-registry.rkt"
       "tests/test-locale-tools.rkt"
       "tests/test-comprehensive.rkt"
-      "tests/test-cross-locale-composition.rkt"))
+      "tests/test-cross-locale-composition.rkt"
+      "tests/test-function-aliases.rkt"))
   
   ;; Run tests
   (printf "Running all tests...\n")
@@ -40,7 +41,9 @@
   (define example-files
     '("examples/basic-syntax.rkt"
       "examples/struct-localization.rkt"
-      "examples/cross-locale-composition.rkt"))
+      "examples/cross-locale-composition.rkt"
+      "examples/hebrew-builtins.rkt"
+      "examples/namespace-aliases.rkt"))
   
   (for ([example-file example-files])
     (printf "Running ~a...\n" example-file)
@@ -91,10 +94,13 @@
      (printf "  tests/test-locale-tools.rkt\n")
      (printf "  tests/test-comprehensive.rkt\n")
      (printf "  tests/test-cross-locale-composition.rkt\n")
+     (printf "  tests/test-function-aliases.rkt\n")
      (printf "\nAvailable examples:\n")
      (printf "  examples/basic-syntax.rkt\n")
      (printf "  examples/struct-localization.rkt\n")
-     (printf "  examples/cross-locale-composition.rkt\n")]))
+     (printf "  examples/cross-locale-composition.rkt\n")
+     (printf "  examples/hebrew-builtins.rkt\n")
+     (printf "  examples/namespace-aliases.rkt\n")]))
 
 ;; Run the main function
 (main (vector->list (current-command-line-arguments)))

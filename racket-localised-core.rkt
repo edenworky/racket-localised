@@ -4,7 +4,8 @@
          match-loc
          lambda-loc
          module-loc
-         error-loc)
+         error-loc
+         require-loc)
 
 (require syntax/parse)
 
@@ -58,3 +59,11 @@
      #'(error msg ...)]
     [_
      (raise-syntax-error #f "שגיאה: error מצפה לטקסט שגיאה" stx)]))
+
+;; require-loc
+(define-syntax (require-loc stx)
+  (syntax-case stx ()
+    [(_ spec ...)
+     #'(require spec ...)]
+    [_
+     (raise-syntax-error #f "שגיאה תחבירית בדרישה" stx)]))
