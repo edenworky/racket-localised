@@ -3,15 +3,14 @@
 ;; דוגמה: שימוש במילות מפתח עבריות עם פונקציות מובנות של רקט
 ;; זה מדגים שהלוקליזציה עובדת עם פונקציות הליבה של רקט
 
-;; First require the Hebrew locale normally
+;; ראשית נדרוש את הלוקל העברי באופן רגיל
 (require "../locales/he-IL/core.rkt")
 
-;; Now we can use Hebrew throughout the rest of the file
-;; Note: This demonstrates the concept - full module name aliasing would require
-;; more sophisticated macro techniques for compile-time resolution
+;; כעת נוכל להשתמש בעברית לאורך כל הקובץ
+;; שימוש בשמות מודולים עבריים עם תרגום אוטומטי!
 (הדפס "דוגמה: (דרוש רקטה/קובץ) - כינוי עברי למודול racket/file\n")
-(הדפס "בפועל נשתמש ב: (דרוש racket/file)\n\n")
-(דרוש racket/file)  ; Example of using Hebrew require
+(הדפס "המערכת תתרגם אוטומטית את השם העברי לשם האנגלי\n\n")
+(דרוש רקטה/קובץ)  ; שם מודול עברי - מתורגם אוטומטית ל-racket/file!
 
 (הדפס "=== מילות מפתח עבריות עם פונקציות מובנות של רקט ===\n\n")
 

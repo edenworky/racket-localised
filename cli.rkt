@@ -16,6 +16,7 @@
   (displayln "  racket cli.rkt register-struct <canonical> <locale> <localized>")
   (displayln "  racket cli.rkt register-field <struct> <field> <locale> <localized>")
   (displayln "  racket cli.rkt show-locales <struct-name>")
+  (displayln "  racket cli.rkt generate-extension <original-package> <locale>")
   (displayln "")
   (displayln "Examples:")
   (displayln "  racket cli.rkt create-locale es-ES definir definir-valores")
@@ -52,6 +53,9 @@
      (printf "Available locales for ~a: ~a\n" struct-name locales)
      (for ([locale (in-list locales)])
        (printf "  ~a: ~a\n" locale (struct-name-for-locale (string->symbol struct-name) locale)))]
+    
+    [(list "generate-extension" original-package locale)
+     (generate-extension-package original-package locale)]
     
     [(list "help")
      (show-help)]

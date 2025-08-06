@@ -1,0 +1,115 @@
+#!/usr/bin/env racket
+#lang racket
+
+;; Wrapper script for racket-localised CLI tools
+;; This allows using the CLI from any project that has racket-localised installed
+
+(require racket/cmdline
+         racket/system
+         racket/path
+         racket/file)
+
+(define (find-racket-localised-path)
+  ;; Try to find racket-localised installation
+  (define possible-paths
+    (list
+     ;; Current directory (development)
+     (current-directory)
+     ;; Installed package location
+     (build-path (find-system-path 'addon-dir) "pkgs" "racket-localised")
+     ;; User package location  
+     (build-path (find-system-path 'home-dir) ".racket" "pkgs" "racket-localised")))
+  
+  (for/or ([path possible-paths])
+    (define cli-path (build-path path "cli.rkt"))
+    (and (file-exists? cli-path) path)))
+
+(define (show-help)
+  (displayln "raco localised - racket-localised CLI Tools")
+  (displayln "")
+  (displayln "Project Configuration:")
+  (displayln "  raco localised init <locale>           # Initialize project with default locale")
+  (displayln "  raco localised config                  # Show current project configuration")
+  (displayln "")
+  (displayln "Localization Tools:")
+  (displayln "  raco localised create-locale <locale> <define> <define-values>")
+  (displayln "  raco localised generate-extension <package> <locale>")
+  (displayln "  raco localised register-struct <canonical> <locale> <localized>")
+  (displayln "  raco localised register-field <struct> <field> <locale> <localized>")
+  (displayln "  raco localised show-locales <struct-name>")
+  (displayln "  raco localised export-aliases <output-file>")
+  (displayln "  raco localised import-aliases <input-file>")
+  (displayln "")
+  (displayln "Examples:")
+  (displayln "  raco localised init he-IL              # Set Hebrew as default locale")
+  (displayln "  raco localised generate-extension data-lib he-IL")
+  (displayln "  raco localised create-locale es-ES definir definir-valores"))
+
+(define (init-project locale)
+  (define racket-localised-path (find-racket-localised-path))
+  (unless racket-localised-path
+    (error "Could not find racket-localised installation"))
+  
+  (define project-config-path (build-path racket-localised-path "project-config.rkt"))
+  (unless (file-exists? project-config-path)
+    (error "Could not find project-config.rkt"))
+  
+  ;; Create project configuration
+  (system* (find-executable-path "racket") "-e"
+           (format "(require \"~a\") (create-project-config \"~a\")"
+                   project-config-path locale))
+  
+  ;; Create example file showing usage
+  (call-with-output-file "example-localized.rkt"
+    (λ (out)
+      (fprintf out "#lang racket\n\n")
+      (fprintf out ";; Example using project default locale (~a)\n" locale)
+      (fprintf out "(require racket-localised/project-config)\n")
+      (fprintf out "(load-project-config)\n\n")
+      (cond
+        [(equal? locale "he-IL")
+         (fprintf out ";; Hebrew example - no need to explicitly require Hebrew locale!\n")
+         (fprintf out "(require racket-localised/locales/he-IL/core)\n\n")
+         (fprintf out "(תגדיר (שלום שם)\n")
+         (fprintf out "  (הדפס \"שלום, ~a!\\n\" שם))\n\n")
+         (fprintf out "(שלום \"עולם\")\n")]
+        [else
+         (fprintf out ";; Example with locale ~a\n" locale)
+         (fprintf out "(require racket-localised/locales/~a/core)\n\n" locale)
+         (fprintf out ";; Add your localized code here\n")])
+      (fprintf out "\n;; This file uses the project's default locale: ~a\n" locale))
+    #:exists 'replace)
+  
+  (printf "Project initialized with locale: ~a\n" locale)
+  (printf "Created example-localized.rkt demonstrating usage\n"))
+
+(define (show-config)
+  (if (file-exists? "racket-localised.json")
+      (begin
+        (printf "Project configuration found:\n")
+        (system* (find-executable-path "racket") "-e"
+                 "(require racket-localised/project-config) (load-project-config)"))
+      (printf "No project configuration found. Run 'raco localised init <locale>' to create one.\n")))
+
+(define (run-cli-command args)
+  (define racket-localised-path (find-racket-localised-path))
+  (unless racket-localised-path
+    (error "Could not find racket-localised installation"))
+  
+  (define cli-path (build-path racket-localised-path "cli.rkt"))
+  (apply system* (find-executable-path "racket") cli-path args))
+
+;; Main command processing
+(define args (vector->list (current-command-line-arguments)))
+
+(match args
+  [(list "init" locale)
+   (init-project locale)]
+  [(list "config")
+   (show-config)]
+  [(list "help")
+   (show-help)]
+  [(list)
+   (show-help)]
+  [other-args
+   (run-cli-command other-args)])

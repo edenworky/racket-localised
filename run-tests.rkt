@@ -43,7 +43,8 @@
       "examples/struct-localization.rkt"
       "examples/cross-locale-composition.rkt"
       "examples/hebrew-builtins.rkt"
-      "examples/namespace-aliases.rkt"))
+      "examples/namespace-aliases.rkt"
+      "examples/hebrew-modules.rkt"))
   
   (for ([example-file example-files])
     (printf "Running ~a...\n" example-file)
@@ -100,7 +101,8 @@
      (printf "  examples/struct-localization.rkt\n")
      (printf "  examples/cross-locale-composition.rkt\n")
      (printf "  examples/hebrew-builtins.rkt\n")
-     (printf "  examples/namespace-aliases.rkt\n")]))
+     (printf "  examples/namespace-aliases.rkt\n")
+     (printf "  examples/hebrew-modules.rkt\n")]))
 
 ;; Run the main function
 (main (vector->list (current-command-line-arguments)))

@@ -9,3 +9,4 @@
 (define pkg-desc "Localized Racket support with flexible struct and pattern aliases across locales")
 (define pkg-authors '("edenworky"))
 (define license '(Apache-2.0 OR MIT))
+(define raco-commands '(("localised" (submod "raco-localised" main) "racket-localised CLI tools" #f)))

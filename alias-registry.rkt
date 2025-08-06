@@ -6,7 +6,8 @@
 
 (provide register-struct-alias register-field-alias register-struct-with-fields register-canonical-aliases load-aliases-from-json
          register-function-alias function-name-for-locale
-         struct-name-registry struct-field-registry function-alias-registry
+         register-module-alias module-name-for-locale
+         struct-name-registry struct-field-registry function-alias-registry module-alias-registry
          locales-for-struct struct-name-for-locale field-name-for-locale)
 
 ;; === Struct name registry: canonical-name -> locale -> localised-name ===
@@ -17,6 +18,9 @@
 
 ;; === Function alias registry: canonical-function -> locale -> localised-function ===
 (define function-alias-registry (make-hash))
+
+;; === Module alias registry: canonical-module -> locale -> localised-module ===
+(define module-alias-registry (make-hash))
 
 ;; Register a struct with its fields for a specific locale
 (define (register-struct-with-fields canonical-name fields locale)
@@ -71,6 +75,17 @@
 ;; Get localized function name for locale, fallback canonical function name
 (define (function-name-for-locale canonical-function locale)
   (hash-ref (hash-ref function-alias-registry canonical-function #hash()) locale canonical-function))
+
+;; Register module alias manually
+(define (register-module-alias canonical-module locale local-module)
+  (hash-update! module-alias-registry canonical-module
+                (λ (old)
+                  (hash-update old locale (λ (_) local-module) local-module))
+                (hash locale local-module)))
+
+;; Get localized module name for locale, fallback canonical module name
+(define (module-name-for-locale canonical-module locale)
+  (hash-ref (hash-ref module-alias-registry canonical-module #hash()) locale canonical-module))
 
 ;; Load aliases from JSON file
 ;; JSON format example:
