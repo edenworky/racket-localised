@@ -1,71 +1,60 @@
 #lang racket
 (provide define-loc
          define-values-loc
-         define-struct-loc
          match-loc
          lambda-loc
          module-loc
          error-loc)
 
-(require racket/syntax/parse
-         racket/raise)
+(require syntax/parse)
 
 ;; define-loc
 (define-syntax (define-loc stx)
-  (syntax-parse stx
-    [(_ name:id val:expr)
+  (syntax-case stx ()
+    [(_ name val)
      #'(define name val)]
-    [(_ (name:id args:id ...) body ...)
+    [(_ (name args ...) body ...)
      #'(define (name args ...) body ...)]
-    [(_ . _)
+    [_
      (raise-syntax-error #f "שגיאה תחבירית בלהגדיר" stx)]))
 
 ;; define-values-loc
 (define-syntax (define-values-loc stx)
-  (syntax-parse stx
-    [(_ (vars:id ...) expr ...)
-     (with-handlers ([exn:fail:syntax? (λ (e) (raise-syntax-error #f "שגיאה: שימוש לא תקין ב'להגדיר־ערכים'. צפה ל-(להגדיר־ערכים (x y ...) val1 val2 ...) " stx))])
-       #'(define-values (vars ...) expr ...))]
-    [(_ . _)
+  (syntax-case stx ()
+    [(_ (vars ...) expr ...)
+     #'(define-values (vars ...) expr ...)]
+    [_
      (raise-syntax-error #f "שגיאה תחבירית בלהגדיר־ערכים" stx)]))
 
-;; define-struct-loc
-(define-syntax (define-struct-loc stx)
-  (syntax-parse stx
-    [(_ name:id fields:id ...)
-     (with-handlers ([exn:fail:syntax? (λ (e) (raise-syntax-error #f "שגיאה בלהגדיר־מבנה" stx))])
-       #'(define-struct name (fields ...)))]
-    [(_ . _)
-     (raise-syntax-error #f "שגיאה תחבירית בלהגדיר־מבנה" stx)]))
 
 ;; match-loc
 (define-syntax (match-loc stx)
-  (syntax-parse stx
-    [(_ expr clause:clause ...)
+  (syntax-case stx ()
+    [(_ expr clause ...)
      #'(match expr clause ...)]
-    [(_ . _)
+    [_
      (raise-syntax-error #f "שגיאה תחבירית בהתאמה" stx)]))
 
 ;; lambda-loc
 (define-syntax (lambda-loc stx)
-  (syntax-parse stx
-    [(_ args:id ... body ...)
+  (syntax-case stx ()
+    [(_ (args ...) body ...)
      #'(lambda (args ...) body ...)]
-    [(_ . _)
+    [_
      (raise-syntax-error #f "שגיאה תחבירית בפונקציה" stx)]))
 
 ;; module-loc
 (define-syntax (module-loc stx)
-  (syntax-parse stx
-    [(_ name:id lang:id body ...)
+  (syntax-case stx ()
+    [(_ name lang body ...)
      #'(module name lang body ...)]
-    [(_ . _)
+    [_
      (raise-syntax-error #f "שגיאה תחבירית במודול" stx)]))
 
 ;; error-loc
 (define-syntax (error-loc stx)
-  (syntax-parse stx
-    [(_ msg:expr ...)
+  (syntax-case stx ()
+    [(_ msg ...)
      #'(error msg ...)]
-    [(_)
+    [_
      (raise-syntax-error #f "שגיאה: error מצפה לטקסט שגיאה" stx)]))

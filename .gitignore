@@ -1,0 +1,5 @@
+*.zo
+*.zo~
+*.log
+*.cache
+.racket-localised/

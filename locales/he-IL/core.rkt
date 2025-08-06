@@ -1,5 +1,5 @@
 #lang racket
-(require "../../lib/racket-localized.rkt")
+(require "../../racket-localised.rkt")
 
 (provide תגדיר
          תגדיר־ערכים

@@ -1,21 +1,28 @@
 #lang racket
 
 (require racket/hash
-         racket/json
-         racket/file)
+         json
+         )
 
-;; === Struct name registry: canonical-name -> locale -> localized-name ===
+(provide register-struct-alias register-field-alias register-struct-with-fields register-canonical-aliases load-aliases-from-json
+         struct-name-registry struct-field-registry
+         locales-for-struct struct-name-for-locale field-name-for-locale)
+
+;; === Struct name registry: canonical-name -> locale -> localised-name ===
 (define struct-name-registry (make-hash))
 
-;; === Struct field registry: canonical-name -> canonical-field -> locale -> localized-field ===
+;; === Struct field registry: canonical-name -> canonical-field -> locale -> localised-field ===
 (define struct-field-registry (make-hash))
 
-;; Register canonical aliases for a struct and fields under a locale
-(define (register-canonical-aliases canonical-name fields locale)
+;; Register a struct with its fields for a specific locale
+(define (register-struct-with-fields canonical-name fields locale)
   (register-struct-alias canonical-name locale canonical-name)
   (for ([field fields])
     (register-field-alias canonical-name field locale field))
   (void))
+
+;; Alias for backward compatibility
+(define register-canonical-aliases register-struct-with-fields)
 
 ;; Register struct alias manually
 (define (register-struct-alias canonical-name locale local-name)
@@ -86,7 +93,3 @@
                              (string->symbol field)
                              (string->symbol locale)
                              (string->symbol (hash-ref (hash-ref (hash-ref (hash-ref data "fields") canonical) field) locale)))))))
-
-(provide register-struct-alias register-field-alias register-canonical-aliases load-aliases-from-json
-         struct-name-registry struct-field-registry
-         locales-for-struct struct-name-for-locale field-name-for-locale)
